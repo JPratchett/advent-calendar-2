@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent Calendar</title>
+<link rel="stylesheet" href="calendar.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1a3a">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="index.html">← Home</a>
+    <h1>🎄 Advent Calendar</h1>
+    <div class="btn-row">
+      <button class="btn" id="sound" type="button" aria-pressed="true">🔊 Sound on</button>
+      <button class="btn" id="fullscreen" type="button" hidden>⛶ Full screen</button>
+      <button class="btn" id="closeAll" type="button">Close all doors</button>
+    </div>
+  </header>
+  <main class="stage"><div id="tree"></div></main>
+
+  <script src="calendar.js"></script>
+  <script>
+    (function () {
+      const setup = Advent.loadSetup();
+      // Every visit starts with all the doors closed.
+      const opened = new Set();
+      Advent.saveOpened(opened);
+
+      // Mouse: click opens/closes; the picture/word pops out only when the
+      // pointer leaves and comes back (no pop-out straight after opening).
+      // Touch: tap opens, second tap pops it out, third tap closes.
+      let pointerType = 'mouse';
+      document.addEventListener('pointerdown', (e) => {
+        pointerType = e.pointerType || 'mouse';
+        if (!e.target.closest('.door')) doors.forEach((d) => d.classList.remove('zoom'));
+      });
+
+      const doors = Advent.buildTree(document.getElementById('tree'), setup, (i, el) => {
+        const touch = pointerType !== 'mouse';
+        if (!opened.has(i)) {
+          opened.add(i);
+          el.classList.add('open', 'fresh');
+          Advent.playOpenSound();
+          doors.forEach((d) => d.classList.remove('zoom'));
+        } else if (touch && !el.classList.contains('zoom')) {
+          doors.forEach((d) => d.classList.remove('zoom'));
+          el.classList.add('zoom');
+        } else {
+          opened.delete(i);
+          el.classList.remove('open', 'zoom');
+          el.classList.add('fresh');
+        }
+        el.setAttribute('aria-pressed', opened.has(i));
+        Advent.saveOpened(opened);
+      });
+      doors.forEach((el, i) => {
+        if (opened.has(i)) el.classList.add('open');
+        el.setAttribute('aria-pressed', opened.has(i));
+        el.addEventListener('mouseleave', () => el.classList.remove('fresh'));
+        el.addEventListener('blur', () => el.classList.remove('fresh', 'zoom'));
+      });
+
+      document.getElementById('closeAll').addEventListener('click', () => {
+        opened.clear();
+        Advent.saveOpened(opened);
+        doors.forEach((el) => { el.classList.remove('open', 'zoom'); el.setAttribute('aria-pressed', 'false'); });
+      });
+
+      // Sound on/off (remembered in this browser)
+      const soundBtn = document.getElementById('sound');
+      function showSound() {
+        const on = Advent.soundOn();
+        soundBtn.textContent = on ? '🔊 Sound on' : '🔇 Sound off';
+        soundBtn.setAttribute('aria-pressed', on);
+      }
+      soundBtn.addEventListener('click', () => {
+        Advent.setSoundOn(!Advent.soundOn());
+        showSound();
+        Advent.playOpenSound();   // a quick sample when switching on
+      });
+      showSound();
+
+      // Full screen (hidden where the browser can't do it, e.g. iPhone)
+      const fsBtn = document.getElementById('fullscreen');
+      const root = document.documentElement;
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+      if (request) {
+        fsBtn.hidden = false;
+        fsBtn.addEventListener('click', () => {
+          if (current()) exit.call(document);
+          else request.call(root);
+        });
+        const showFs = () => { fsBtn.textContent = current() ? '⛶ Exit full screen' : '⛶ Full screen'; };
+        document.addEventListener('fullscreenchange', showFs);
+        document.addEventListener('webkitfullscreenchange', showFs);
+      }
+
+      // Coming back with the browser's Back button can show the old page as it
+      // was left; close the doors then too.
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) document.getElementById('closeAll').click();
+      });
+
+      Advent.addSnow(50);
+    })();
+  </script>
+</body>
+</html>

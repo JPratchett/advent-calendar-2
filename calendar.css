@@ -1,0 +1,254 @@
+:root {
+  --night-top: #0b1a3a;
+  --night-bottom: #1d3466;
+  --cream: #fff8e8;
+  --ink: #3a2310;
+  --gold: #ffd54a;
+  --red: #c8283a;
+  --green: #1f7a3d;
+  --panel: #ffffff;
+  --panel-ink: #23324d;
+  --muted: #6b7690;
+  --line: #d9deea;
+  --accent: #c8283a;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--night-top), var(--night-bottom)) fixed;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+a { color: inherit; }
+
+/* ---------- Falling snow ---------- */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.snow i {
+  position: absolute; top: -10px; border-radius: 50%; background: #fff;
+  animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+@keyframes fall {
+  from { transform: translate(0, -10px); }
+  to { transform: translate(30px, 105vh); }
+}
+
+/* ---------- Page header / buttons ---------- */
+.topbar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; padding: 12px 16px;
+}
+.topbar h1 { margin: 0; font-size: clamp(1.3rem, 4vw, 2rem); text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 1rem; font-weight: 700;
+  padding: 8px 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7);
+  background: rgba(255,255,255,.12); color: #fff; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: rgba(255,255,255,.25); }
+.btn.solid { background: var(--red); border-color: var(--red); }
+.btn.solid:hover { background: #a91f30; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Tree and doors ---------- */
+.stage { position: relative; z-index: 1; display: flex; justify-content: center; padding: 0 16px 24px; }
+
+.tree-wrap {
+  position: relative;
+  width: min(100%, calc((100vh - 80px) * 0.9), 900px);
+  aspect-ratio: 9 / 10;
+  container-type: inline-size;
+}
+.tree-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.door {
+  position: absolute;
+  width: 10.5%; height: 8.6%;
+  transform: translate(-50%, -50%);
+  padding: 0; border: 0; margin: 0;
+  background: transparent;
+  perspective: 500px;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  /* Shape of the door (square by default). --clip-l / --clip-r are the two
+     halves; --content is where a word or picture fits wholly inside. */
+  --clip: inset(0 round 8%);
+  --clip-l: inset(0 round 16% 0 0 16% / 8% 0 0 8%);
+  --clip-r: inset(0 round 0 16% 16% 0 / 0 8% 8% 0);
+  --content: 11%;
+  --num-shift: 0%;
+}
+.door.shape-circle {
+  --clip: ellipse(50% 50% at 50% 50%);
+  --clip-l: ellipse(100% 50% at 100% 50%);
+  --clip-r: ellipse(100% 50% at 0% 50%);
+  --content: 20%;
+}
+.door.shape-triangle {
+  --clip: polygon(50% 0, 100% 100%, 0 100%);
+  --clip-l: polygon(100% 0, 100% 100%, 0 100%);
+  --clip-r: polygon(0 0, 100% 100%, 0 100%);
+  --content: 48% 29% 9% 29%;
+  --num-shift: 38%;
+}
+.door.shape-arch {
+  --clip: inset(0 round 50% 50% 8% 8% / 50% 50% 8% 8%);
+  --clip-l: inset(0 round 100% 0 0 16% / 50% 0 0 8%);
+  --clip-r: inset(0 round 0 100% 16% 0 / 0 50% 8% 0);
+  --content: 28% 12% 9% 12%;
+  --num-shift: 14%;
+}
+.door:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* The dark doorway, cut to the door's shape */
+.hole { position: absolute; inset: 0; background: #3b2412; clip-path: var(--clip); }
+
+.reveal {
+  position: absolute; inset: 0;
+  z-index: 1;
+  color: var(--ink);
+  transition: transform .25s ease, filter .25s ease;
+}
+.shape-bg {
+  position: absolute; inset: 0;
+  background: var(--cream);
+  clip-path: var(--clip);
+  transform: scale(.88);
+}
+/* Shadow inside the doorway so the item looks set back (only when open).
+   Darker towards the top-left, as if the door frame casts it. */
+.shade {
+  position: absolute; inset: 0;
+  clip-path: var(--clip);
+  transform: scale(.88);
+  background:
+    radial-gradient(farthest-side at 58% 62%, transparent 60%, rgba(45, 22, 5, .42) 100%),
+    linear-gradient(150deg, rgba(45, 22, 5, .18), transparent 40%);
+  opacity: 0;
+  transition: opacity .5s ease .15s;
+  pointer-events: none;
+}
+.door.open .shade { opacity: 1; }
+.setup-mode .shade { display: none; }
+
+.content {
+  position: absolute; inset: var(--content);
+  display: flex; align-items: center; justify-content: center;
+}
+.content img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.word {
+  display: block;
+  text-align: center; line-height: 1.05; font-weight: 800;
+  white-space: nowrap !important;   /* lines are chosen by the fitting code, only at spaces */
+  overflow-wrap: normal !important;  /* typing areas would otherwise break words */
+  width: max-content; flex-shrink: 0;
+}
+.word.empty { color: var(--muted); font-weight: 600; }
+
+/* Double doors: two half-width flaps that swing apart. Each half is narrow
+   enough that, once open, it stays in the gap and never covers a neighbour. */
+.flap {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.3,1.3,.5,1);
+  z-index: 2;
+  background-size: 200% 100%;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.2);
+}
+.flap.left  { left: 0;  transform-origin: left center;  clip-path: var(--clip-l); background-position: left center; }
+.flap.right { right: 0; transform-origin: right center; clip-path: var(--clip-r); background-position: right center; }
+.flap::after {        /* little door knobs either side of the middle */
+  content: ""; position: absolute; top: 72%;
+  width: 14%; aspect-ratio: 1; border-radius: 50%; background: var(--gold);
+  backface-visibility: hidden;
+}
+.flap.left::after  { right: 10%; }
+.flap.right::after { left: 10%; }
+.flap.red   { background-image: linear-gradient(145deg, #e04456, #a51c2c); }
+.flap.purple { background-image: linear-gradient(145deg, #9b5fd6, #5e2e98); }
+.flap.silver { background-image: linear-gradient(145deg, #eef1f6, #9aa3b2); }
+.flap.silver .num { color: #2a3550; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+.flap.gold  { background-image: linear-gradient(145deg, #f2c037, #c8901b); }
+.flap.blue  { background-image: linear-gradient(145deg, #3f7fd8, #234f9e); }
+/* The number spans both halves; each half shows its own side of it. */
+.num {
+  position: absolute; top: 0; bottom: 0; width: 200%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff;
+  font-size: 4.4cqw;
+  padding-top: var(--num-shift);
+  text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  backface-visibility: hidden;
+}
+.flap.left .num  { left: 0; }
+.flap.right .num { right: 0; }
+
+/* Opened door: the halves swing apart */
+.door.open .flap.left  { transform: rotateY(-105deg); }
+/* An open door stands out a little from the tree and casts a soft shadow */
+.door { transition: filter .5s ease; }
+.door.open { filter: drop-shadow(1.5px 2.5px 2.5px rgba(0, 0, 0, .45)); }
+.door.open .flap.right { transform: rotateY(105deg); }
+.num, .flap::after { transition: opacity .25s ease; }
+
+/* Triangle doors still split down the middle, but each half is hinged on
+   its sloping outer side (from the top point down to the bottom corner).
+   The axis numbers follow the slope of a half-door (4.7 wide : 8.6 tall). */
+.door.shape-triangle .flap.left  { transform-origin: 100% 0; }
+.door.shape-triangle .flap.right { transform-origin: 0 0; }
+.door.shape-triangle.open .flap.left  { transform: rotate3d(-0.4815, 0.8764, 0, -105deg); }
+.door.shape-triangle.open .flap.right { transform: rotate3d(0.4815, 0.8764, 0, 105deg); }
+.door.open .num, .door.open .flap::after { opacity: 0; }   /* no back-to-front number on open doors */
+
+/* The revealed item grows out of the doorway — only on a fresh hover after
+   opening (mouse), or on a second tap (touch). */
+.door.open:not(.fresh):hover, .door.open:not(.fresh):focus-visible, .door.open.zoom { z-index: 40; }
+.door.open:not(.fresh):hover .reveal,
+.door.open:not(.fresh):focus-visible .reveal,
+.door.open.zoom .reveal {
+  transform: scale(1.7);
+  z-index: 3;
+  /* gold rim + soft shadow that follow the door's shape */
+  filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 1px var(--gold))
+          drop-shadow(0 5px 8px rgba(0,0,0,.55));
+}
+/* Triangles have the least room inside, so they pop out a bit further */
+.door.shape-triangle.open:not(.fresh):hover .reveal,
+.door.shape-triangle.open:not(.fresh):focus-visible .reveal,
+.door.shape-triangle.open.zoom .reveal {
+  transform: scale(2.1);
+}
+
+/* Setup page: no flaps, show the number as a badge */
+.badge { display: none; }
+.setup-mode .flap { display: none; }
+.setup-mode .badge {
+  display: block; position: absolute; top: -10%; left: -10%; z-index: 4;
+  min-width: 40%; padding: 0 3%;
+  font-weight: 800; font-size: 2.6cqw; line-height: 1.5;
+  background: var(--red); color: #fff; border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+.setup-mode .door.selected { outline: 4px solid var(--gold); outline-offset: 2px; z-index: 30; }
+.setup-mode .door.dup .badge { background: #ff8c00; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flap, .reveal { transition: none; }
+}
+
+/* ---------- Setup page: typing in the doorway, dropping pictures ---------- */
+.setup-mode .door { cursor: pointer; }
+.setup-mode .word[contenteditable] { outline: none; cursor: text; min-width: .6em; caret-color: var(--red); }
+.setup-mode .word[contenteditable]:empty::before {
+  content: "Type…"; color: var(--muted); font-weight: 600; font-size: 2.1cqw;
+}
+.setup-mode .door:focus-within .shape-bg { background: #fffdf3; }
+.setup-mode .door.drop-target { outline: 4px dashed var(--gold); outline-offset: 3px; z-index: 35; }
+.setup-mode .door.drop-target .shape-bg { background: #e4f6e8; }

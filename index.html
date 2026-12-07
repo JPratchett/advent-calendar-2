@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent Calendar</title>
+<link rel="stylesheet" href="calendar.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1a3a">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  .home {
+    position: relative; z-index: 1;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 28px; padding: 24px 16px; text-align: center;
+  }
+  .home h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 4.5rem); text-shadow: 0 3px 10px rgba(0,0,0,.5); }
+  .home .tree-icon { font-size: clamp(4rem, 16vw, 8rem); line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+  .choices { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .choice {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: min(280px, 90vw); padding: 24px 20px; border-radius: 22px;
+    text-decoration: none; color: #fff; font-weight: 800; font-size: 1.6rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: transform .15s ease;
+  }
+  .choice:hover, .choice:focus-visible { transform: translateY(-4px) scale(1.03); }
+  .choice small { font-weight: 600; font-size: 1rem; opacity: .9; }
+  .choice.play { background: linear-gradient(145deg, #e04456, #a51c2c); }
+  .choice.setup { background: linear-gradient(145deg, #2f9e55, #17602e); font-size: 1.3rem; }
+</style>
+</head>
+<body>
+  <main class="home">
+    <div class="tree-icon" aria-hidden="true">🎄</div>
+    <h1>Advent Calendar</h1>
+    <div class="choices">
+      <a class="choice play" href="advent.html">Open the calendar<small>Click the doors to see what's inside</small></a>
+      <a class="choice setup" href="setup.html">Set up the calendar<small>For grown-ups: choose numbers, words and pictures</small></a>
+    </div>
+  </main>
+  <script src="calendar.js"></script>
+  <script>Advent.addSnow(60);</script>
+</body>
+</html>
